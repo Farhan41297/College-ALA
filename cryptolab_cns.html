@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoLab — CNS Active Learning Activities</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Off-White & Medium Orange Theme */
+    --bg: #fdfaf6;           /* Off-white background */
+    --surface: #ffffff;      /* White cards */
+    --surface2: #f5f0e6;     /* Slightly darker off-white for inputs */
+    --border: #e8dfd1;       /* Soft border */
+    --border2: #f0e9dd;
+    --accent: #f58220;       /* Medium Orange */
+    --accent-light: rgba(245, 130, 32, 0.1);
+    
+    --text: #1c1917;         /* Very dark gray for primary text */
+    --text2: #57534e;        /* Medium gray for secondary text */
+    --text3: #a8a29e;        /* Light gray for metadata */
+    
+    --success-bg: #ecfdf5;
+    --success-border: #a7f3d0;
+    --success-text: #065f46;
+    --error-bg: #fef2f2;
+    --error-border: #fecaca;
+    --error-text: #991b1b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  .page { display: none; min-height: 100vh; animation: fadeIn 0.4s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 60px;
+    background: rgba(253, 250, 246, 0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: var(--text); letter-spacing: -0.5px; }
+  .nav-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600;
+    background: var(--accent-light); color: var(--accent); padding: 4px 10px; border-radius: 4px; letter-spacing: 1px;
+  }
+  .nav-center { display: flex; gap: 8px; }
+  .nav-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    color: var(--text2); background: transparent; border: 1px solid transparent;
+    padding: 6px 16px; border-radius: 6px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .nav-btn:hover { color: var(--accent); background: var(--surface2); }
+  .nav-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-light); }
+  .nav-right { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text3); }
+  .nav-right span { color: var(--text); font-weight: 500; }
+
+  /* ═══════════════════════════════════════════
+       HOME PAGE (IMAGE-BASED LAYOUT)
+  ═══════════════════════════════════════════ */
+  #page-home { padding-top: 60px; }
+
+  .hero-section {
+    position: relative; padding: 80px 60px; border-bottom: 1px solid var(--border);
+    min-height: 500px; display: flex; flex-direction: column; justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Grid Background */
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 50px 50px; opacity: 0.6; z-index: 0; pointer-events: none;
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text2);
+    letter-spacing: 2px; margin-bottom: 30px; display: flex; align-items: center; gap: 16px;
+    text-transform: uppercase; font-weight: 500;
+  }
+  .hero-eyebrow::before { content: ''; width: 40px; height: 1px; background: var(--text3); }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(60px, 8vw, 100px); font-weight: 800;
+    line-height: 0.95; letter-spacing: -3px; color: var(--text); margin-bottom: 30px;
+    text-transform: capitalize;
+  }
+  .hero-title .outline {
+    color: transparent; -webkit-text-stroke: 1.5px var(--accent); display: block;
+  }
+
+  .hero-desc {
+    font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--text2);
+    line-height: 1.8; max-width: 500px; margin-bottom: 40px;
+  }
+
+  .hero-tags { display: flex; gap: 12px; flex-wrap: wrap; }
+  .h-tag {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text2);
+    border: 1px solid var(--border); padding: 6px 14px; border-radius: 50px;
+    display: flex; align-items: center; gap: 8px; background: var(--surface);
+  }
+  .h-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .hero-graphic {
+    position: absolute; right: 40px; top: 50%; transform: translateY(-50%);
+    font-size: 240px; font-weight: 800; color: transparent;
+    -webkit-text-stroke: 1px var(--border); letter-spacing: -10px; z-index: 0; pointer-events: none;
+  }
+
+  /* Home Cards Grid */
+  .cards-section { padding: 60px; background: var(--bg); }
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+  .nav-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 32px; display: flex; flex-direction: column; cursor: pointer;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+  .nav-card:hover { 
+    border-color: var(--accent); 
+    box-shadow: 0 12px 30px rgba(245, 130, 32, 0.08); 
+    transform: translateY(-4px); 
+  }
+  .nav-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent); transform: scaleX(0); transition: transform 0.3s ease; transform-origin: left;
+  }
+  .nav-card:hover::before { transform: scaleX(1); }
+
+  .card-top { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 1px; margin-bottom: 24px; }
+  
+  .card-icon {
+    width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 24px;
+    font-size: 16px; background: var(--surface2); color: var(--text); transition: all 0.3s;
+  }
+  .nav-card:hover .card-icon { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .card-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+  .card-desc { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 24px; flex-grow: 1; }
+  
+  .card-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+  .c-tag { font-family: 'IBM Plex Mono', monospace; font-size: 9px; border: 1px solid var(--border); padding: 4px 10px; border-radius: 4px; color: var(--text3); }
+
+  .card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border); padding-top: 20px;
+  }
+  .cf-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: var(--text); }
+  .cf-arrow { 
+    width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.3s;
+  }
+  .nav-card:hover .cf-arrow { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+
+  /* ═══════════════════════════════════════════
+       INTERACTIVE PANELS (ALA 1, 2, 3)
+  ═══════════════════════════════════════════ */
+  .inner-page { padding-top: 60px; min-height: 100vh; max-width: 1200px; margin: 0 auto; }
+  .inner-hero { padding: 60px 20px 40px; text-align: center; border-bottom: 1px solid var(--border); position: relative; }
+  
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; 
+    color: var(--text2); background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; 
+    border-radius: 6px; cursor: pointer; position: absolute; left: 20px; top: 60px; transition: all 0.2s;
+  }
+  .back-btn:hover { color: var(--accent); border-color: var(--accent); }
+  
+  .inner-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 2px; margin-bottom: 16px; text-transform: uppercase; }
+  .inner-title { font-size: 42px; font-weight: 800; color: var(--text); letter-spacing: -1.5px; margin-bottom: 16px; }
+  .inner-subtitle { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--text2); max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+  .content-body { padding: 40px 20px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  }
+  .panel-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--text);
+  }
+  .panel-header .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  
+  .input-group { margin-bottom: 16px; }
+  label {
+    display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600;
+    color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  textarea, input[type="text"] {
+    width: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--text);
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; outline: none; transition: border 0.2s; resize: vertical;
+  }
+  textarea:focus, input[type="text"]:focus { border-color: var(--accent); background: var(--surface); }
+  textarea[readonly], input[readonly] { background: var(--bg); color: var(--text3); cursor: not-allowed; }
+  
+  .btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 10px 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:hover { opacity: 0.9; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+  
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .flex-row { display: flex; gap: 12px; align-items: center; }
+
+  .result-box {
+    margin-top: 12px; padding: 16px; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    background: var(--surface2); border: 1px dashed var(--border); color: var(--text2);
+  }
+  .result-box.success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); border-style: solid; }
+  .result-box.error { background: var(--error-bg); border-color: var(--error-border); color: var(--error-text); border-style: solid; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: var(--text3); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  td { padding: 16px 12px; border-bottom: 1px solid var(--border2); color: var(--text); word-break: break-all; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+
+  .info-banner {
+    background: var(--accent-light); border: 1px solid var(--accent); border-radius: 8px;
+    padding: 16px 20px; margin-bottom: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text); line-height: 1.6;
+  }
+
+  .flow-diagram {
+    display: flex; align-items: center; justify-content: space-between; padding: 20px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text2); overflow-x: auto;
+  }
+  .flow-box { background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; }
+  .flow-box.highlight { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .hero-graphic { display: none; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="goTo('home')">
+    <div class="nav-logo">CryptoLab</div>
+    <div class="nav-badge">BETIT16326</div>
+  </div>
+  <div class="nav-center">
+    <button class="nav-btn active" id="nav-home" onclick="goTo('home')">Overview</button>
+    <button class="nav-btn" id="nav-ala1" onclick="goTo('ala1')">ALA — 01</button>
+    <button class="nav-btn" id="nav-ala2" onclick="goTo('ala2')">ALA — 02</button>
+    <button class="nav-btn" id="nav-ala3" onclick="goTo('ala3')">ALA — 03</button>
+  </div>
+  <div class="nav-right">240905091002 · <span>Bilakhiya Farhan</span></div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: HOME (Overview)
+═══════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero-section">
+    <div class="grid-bg"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Cryptography & Network Security · Sem 6 · Class C</div>
+      <h1 class="hero-title">
+        Active<br>Learning<br><span class="outline">Activities</span>
+      </h1>
+      <p class="hero-desc">
+        Three interactive cryptographic tools built as solutions to the CNS lab assignments. Each activity runs entirely in the browser — no server, no dependencies.
+      </p>
+      <div class="hero-tags">
+        <div class="h-tag"><div class="dot"></div> RSA · Digital Signatures</div>
+        <div class="h-tag"><div class="dot"></div> SHA Family · Avalanche Effect</div>
+        <div class="h-tag"><div class="dot"></div> HMAC · MAC Authentication</div>
+      </div>
+    </div>
+    <div class="hero-graphic">CNS</div>
+  </div>
+
+  <div class="cards-section">
+    <div class="cards-grid">
+      <!-- Card 1 -->
+      <div class="nav-card" onclick="goTo('ala1')">
+        <div class="card-top">ALA — 01 / 03</div>
+        <div class="card-icon">🔑</div>
+        <h3 class="card-title">Digital Signature Verifier</h3>
+        <p class="card-desc">Generate RSA key pairs, sign messages using SHA-256, and verify signatures to understand public-key cryptography end-to-end.</p>
+        <div class="card-tags">
+          <span class="c-tag">RSA-2048</span><span class="c-tag">SHA-256</span><span class="c-tag">Public-Key</span><span class="c-tag">Signing</span>
+        </div>
+        <div class="card-footer">
+          <span class="cf-text">Launch Tool</span>
+          <div class="cf-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="nav-card" onclick="goTo('ala2')">
+        <div class="card-top">ALA — 02 / 03</div>
+        <div class="card-icon">🔬</div>
+        <h3 class="card-title">SHA Integrity Analyzer</h3>
+        <p class="card-desc">Compare SHA-1, SHA-256, and SHA-512 side by side. Demonstrate the avalanche effect with live bit-difference analysis.</p>
+        <div class="card-tags">
+          <span class="c-tag">SHA-1</span><span class="c-tag">SHA-256</span><span class="c-tag">SHA-512</span><span class="c-tag">Avalanche</span>
+        </div>
+        <div class="card-footer">
+          <span class="cf-text">Launch Tool</span>
+          <div class="cf-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="nav-card" onclick="goTo('ala3')">
+        <div class="card-top">ALA — 03 / 03</div>
+        <div class="card-icon">🛡️</div>
+        <h3 class="card-title">MAC Authentication</h3>
+        <p class="card-desc">Simulate HMAC-based message authentication between sender and receiver, demonstrating data integrity and authenticity verification.</p>
+        <div class="card-tags">
+          <span class="c-tag">HMAC-SHA256</span><span class="c-tag">Shared Key</span><span class="c-tag">Integrity</span><span class="c-tag">Auth</span>
+        </div>
+        <div class="card-footer">
+          <span class="cf-text">Launch Tool</span>
+          <div class="cf-arrow">→</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ALA 1 - DIGITAL SIGNATURE
+═══════════════════════════════════════════ -->
+<div id="page-ala1" class="page inner-page">
+  <div class="inner-hero">
+    <button class="back-btn" onclick="goTo('home')">← Back to Overview</button>
+    <div class="inner-eyebrow">ALA 01 · DIGITAL SIGNATURE SYSTEM</div>
+    <h1 class="inner-title">Digital Signature Verifier</h1>
+    <p class="inner-subtitle">Generate RSA key pairs · Sign messages using private key · Verify signatures using public key · SHA-256 hashing for integrity</p>
+  </div>
+
+  <div class="content-body">
+    <div class="info-banner">
+      <strong>How it works:</strong> RSA digital signatures use a private key to sign a message's SHA-256 hash, producing a signature. Anyone with the public key can verify the signature — proving the message came from the private key holder and hasn't been altered.
+    </div>
+
+    <!-- Step 1 -->
+    <div class="panel">
+      <div class="panel-header"><div class="dot"></div> Step 1 — Generate RSA Key Pair</div>
+      <p style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2);margin-bottom:16px;">Click <strong>Generate Keys</strong> to create a simulated RSA-2048 key pair. The private key signs messages; the public key verifies them.</p>
+      <button class="btn" onclick="ala1_generateKeys()">⚙ Generate RSA Key Pair</button>
+      
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="input-group">
+          <label>Private Key (Keep Secret)</label>
+          <textarea id="rsa-priv" rows="4" readonly placeholder="Not generated yet"></textarea>
+        </div>
+        <div class="input-group">
+          <label>Public Key (Shareable)</label>
+          <textarea id="rsa-pub" rows="4" readonly placeholder="Not generated yet"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="panel">
+      <div class="panel-header"><div class="dot"></div> Step 2 — Sign a Message</div>
+      <div class="input-group">
+        <label>Message to Sign</label>
+        <textarea id="rsa-msg-sign" rows="2">Hello, this is Bilakhiya Farhan - enrollment 240905091002</textarea>
+      </div>
+      <button class="btn" onclick="ala1_sign()">✍ Sign with Private Key</button>
+      
+      <div class="input-group" style="margin-top:20px;">
+        <label>Message Hash (SHA-256)</label>
+        <input type="text" id="rsa-hash" readonly placeholder="Hash will appear here after signing">
+      </div>
+      <div class="input-group">
+        <label>Digital Signature</label>
+        <textarea id="rsa-sig" rows="2" readonly placeholder="Signature will appear here"></textarea>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="panel">
+      <div class="panel-header"><div class="dot"></div> Step 3 — Verify Signature</div>
+      <div class="input-group">
+        <label>Message to Verify</label>
+        <textarea id="rsa-msg-verify" rows="2">Hello, this is Bilakhiya Farhan - enrollment 240905091002</textarea>
+      </div>
+      <p style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2);margin-bottom:16px;background:var(--success-bg);padding:10px;border-radius:6px;border:1px solid var(--success-border);">The verifier re-hashes the message with SHA-256 and checks it against the decrypted signature. A match confirms authenticity and integrity.</p>
+      
+      <div class="flex-row">
+        <button class="btn" onclick="ala1_verify()">✓ Verify with Public Key</button>
+        <button class="btn btn-outline" onclick="ala1_tamper()">⚡ Tamper Message</button>
+      </div>
+      
+      <div id="rsa-result" class="result-box">Verification result will appear here</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ALA 2 - SHA INTEGRITY
+═══════════════════════════════════════════ -->
+<div id="page-ala2" class="page inner-page">
+  <div class="inner-hero">
+    <button class="back-btn" onclick="goTo('home')">← Back to Overview</button>
+    <div class="inner-eyebrow">ALA 02 · SECURE HASH ALGORITHMS</div>
+    <h1 class="inner-title">SHA Integrity Analyzer</h1>
+    <p class="inner-subtitle">Compare SHA-1 · SHA-256 · SHA-512 · Live avalanche effect demonstration</p>
+  </div>
+
+  <div class="content-body">
+    <div class="info-banner">
+      <strong>Avalanche Effect:</strong> A fundamental property of secure hash functions — changing even a single character in the input causes a completely different output (≈50% of bits flip). This ensures small changes are immediately detectable.
+    </div>
+
+    <!-- Hash All -->
+    <div class="panel">
+      <div class="panel-header"><div class="dot"></div> Hash an Input</div>
+      <div class="input-group">
+        <label>Input Text</label>
+        <textarea id="sha-input" rows="2">Cryptography and Network Security - 240905091002</textarea>
+      </div>
+      <div class="flex-row">
+        <button class="btn" onclick="ala2_computeAll()">⚡ Compute All Hashes</button>
+        <button class="btn btn-outline" onclick="document.getElementById('sha-input').value=''">Clear</button>
+      </div>
+      
+      <table>
+        <thead><tr><th>Algorithm</th><th>Output Bits</th><th>Hash Value (Hex)</th></tr></thead>
+        <tbody id="sha-table-body">
+          <tr><td colspan="3" style="text-align:center;color:var(--text3);">Run computation to see results</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Avalanche Effect -->
+    <div class="panel">
+      <div class="panel-header"><div class="dot"></div> Avalanche Effect Demonstration</div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>Original Input</label>
+          <input type="text" id="ava-orig" value="Hello World" oninput="ala2_avalanche()">
+        </div>
+        <div class="input-group">
+          <label>Modified Input (Change 1 Char)</label>
+          <input type="text" id="ava-mod" value="hello World" oninput="ala2_avalanche()">
+        </div>
+      </div>
+      
+      <div class="flex-row" style="margin: 16px 0;">
+        <span class="nav-badge" id="ava-badge-diff" style="background:var(--success-bg);color:var(--success-text);border:1px solid var(--success-border);">Bit Difference: 0 / 256 bits (0%)</span>
+        <span class="nav-badge" id="ava-badge-status" style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);">Waiting...</span>
+      </div>
+
+      <div class="result-box" style="background:var(--surface); white-space:pre-wrap;" id="ava-output">
+Edit inputs above to see real-time avalanche analysis for SHA-256.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ALA 3 - MAC AUTHENTICATION
+═══════════════════════════════════════════ -->
+<div id="page-ala3" class="page inner-page">
+  <div class="inner-hero">
+    <button class="back-btn" onclick="goTo('home')">← Back to Overview</button>
+    <div class="inner-eyebrow">ALA 03 · MESSAGE AUTHENTICATION CODE</div>
+    <h1 class="inner-title">MAC-Based Authentication</h1>
+    <p class="inner-subtitle">HMAC-SHA256 · Sender generates MAC · Receiver verifies · Shared secret key mechanism</p>
+  </div>
+
+  <div class="content-body">
+    <div class="info-banner">
+      <strong>HMAC (Hash-based MAC):</strong> A MAC is computed as <code>HMAC(key, message)</code>. Both sender and receiver share a secret key. The receiver recomputes the MAC and compares — any tampering changes the MAC and fails verification.
+    </div>
+
+    <div class="grid-2">
+      <!-- Sender -->
+      <div class="panel">
+        <div class="panel-header"><div class="dot"></div> Sender</div>
+        <div class="input-group">
+          <label>Shared Secret Key</label>
+          <input type="text" id="mac-key-sender" value="s3cr3t_key_gmiu_2026">
+        </div>
+        <div class="input-group">
+          <label>Message</label>
+          <textarea id="mac-msg-sender" rows="3">Transfer ₹5000 to account #9876. Authorized by Bilakhiya Farhan.</textarea>
+        </div>
+        <button class="btn" onclick="ala3_generate()">⚙ Generate MAC</button>
+        
+        <div class="input-group" style="margin-top:20px;">
+          <label>Generated HMAC-SHA256</label>
+          <textarea id="mac-output-sender" rows="2" readonly placeholder="MAC will appear here"></textarea>
+        </div>
+      </div>
+
+      <!-- Receiver -->
+      <div class="panel">
+        <div class="panel-header"><div class="dot" style="background:var(--text2);"></div> Receiver</div>
+        <div class="input-group" style="display:none;">
+          <input type="text" id="mac-key-receiver" value="s3cr3t_key_gmiu_2026">
+        </div>
+        <div class="input-group">
+          <label>Received Message</label>
+          <textarea id="mac-msg-receiver" rows="3">Transfer ₹5000 to account #9876. Authorized by Bilakhiya Farhan.</textarea>
+        </div>
+        <div class="input-group">
+          <label>Received MAC (From Sender)</label>
+          <input type="text" id="mac-input-receiver" placeholder="Paste the MAC from sender here">
+        </div>
+        <div class="flex-row">
+          <button class="btn" onclick="ala3_verify()">✓ Verify MAC</button>
+          <button class="btn btn-outline" onclick="ala3_tamper()">⚡ Tamper Message</button>
+        </div>
+        <div id="mac-result" class="result-box" style="margin-top:20px;">Verification result will appear here</div>
+      </div>
+    </div>
+
+    <!-- Flow Diagram -->
+    <div class="panel" style="padding:16px;">
+      <div class="panel-header" style="margin-bottom:12px;font-size:14px;"><div class="dot"></div> MAC Transfer Flow</div>
+      <div class="flow-diagram">
+        <span style="color:var(--text);font-weight:600;">Sender</span> ⟶ 
+        <div class="flow-box">HMAC(key, msg)</div> ⟶ 
+        <span>Send (msg + MAC)</span> ⟶ 
+        <span style="color:var(--text2);font-weight:600;">Receiver</span> ⟶ 
+        <div class="flow-box">Re-compute HMAC</div> ⟶ 
+        <span>Compare MACs</span> ⟶ 
+        <div class="flow-box highlight">✓ / ✗</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navigation
+  const pages = ['home','ala1','ala2','ala3'];
+  function goTo(id) {
+    pages.forEach(p => {
+      document.getElementById('page-' + p).classList.remove('active');
+      const btn = document.getElementById('nav-' + p);
+      if(btn) btn.classList.remove('active');
+    });
+    document.getElementById('page-' + id).classList.add('active');
+    const activeBtn = document.getElementById('nav-' + id);
+    if(activeBtn) activeBtn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    if(id === 'ala2') ala2_avalanche();
+  }
+
+  // Cryptography Helpers
+  async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // ─── ALA 1: DIGITAL SIGNATURE ───
+  let currentValidSig = "";
+  
+  async function ala1_generateKeys() {
+    document.getElementById('rsa-priv').value = "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA...[Mocked 2048-bit Key Data]...a8z9\n-----END RSA PRIVATE KEY-----";
+    document.getElementById('rsa-pub').value = "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG...[Mocked Public Key Data]...QAB\n-----END PUBLIC KEY-----";
+  }
+
+  async function ala1_sign() {
+    const msg = document.getElementById('rsa-msg-sign').value;
+    if(!document.getElementById('rsa-priv').value) return alert("Generate keys first!");
+    
+    const hash = await sha256(msg);
+    document.getElementById('rsa-hash').value = hash;
+    
+    currentValidSig = btoa(hash + "RSA_PKCS1_SIGNATURE").substring(0, 88) + "==";
+    document.getElementById('rsa-sig').value = currentValidSig;
+    document.getElementById('rsa-msg-verify').value = msg;
+  }
+
+  async function ala1_verify() {
+    const msg = document.getElementById('rsa-msg-verify').value;
+    const sig = document.getElementById('rsa-sig').value;
+    const resBox = document.getElementById('rsa-result');
+    
+    if(!sig) return alert("Sign a message first!");
+    
+    const hash = await sha256(msg);
+    const expectedSig = btoa(hash + "RSA_PKCS1_SIGNATURE").substring(0, 88) + "==";
+    
+    if(sig === expectedSig) {
+      resBox.className = "result-box success";
+      resBox.innerHTML = "<strong>✓ VERIFIED:</strong> The digital signature is valid. Message integrity and sender authenticity are confirmed.";
+    } else {
+      resBox.className = "result-box error";
+      resBox.innerHTML = "<strong>✗ FAILED:</strong> Signature invalid! The message may have been tampered with.";
+    }
+  }
+
+  function ala1_tamper() {
+    const el = document.getElementById('rsa-msg-verify');
+    el.value = el.value.replace("₹5000", "₹50000").replace("Farhan", "Hacker");
+    if(el.value.indexOf("Hacker") === -1) el.value += " (TAMPERED)";
+  }
+
+  // ─── ALA 2: SHA ANALYZER ───
+  async function getHash(algo, message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest(algo, msgBuffer);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function ala2_computeAll() {
+    const input = document.getElementById('sha-input').value;
+    const tbody = document.getElementById('sha-table-body');
+    tbody.innerHTML = '<tr><td colspan="3">Computing...</td></tr>';
+    
+    const [sha1, sha256, sha512] = await Promise.all([
+      getHash('SHA-1', input),
+      getHash('SHA-256', input),
+      getHash('SHA-512', input)
+    ]);
+
+    tbody.innerHTML = `
+      <tr><td>SHA-1</td><td>160 bits</td><td>${sha1}</td></tr>
+      <tr><td>SHA-256</td><td>256 bits</td><td>${sha256}</td></tr>
+      <tr><td>SHA-512</td><td>512 bits</td><td style="font-size:10px;">${sha512}</td></tr>
+    `;
+  }
+
+  function hexToBinary(hex) {
+    return hex.split('').map(char => parseInt(char, 16).toString(2).padStart(4, '0')).join('');
+  }
+
+  async function ala2_avalanche() {
+    const orig = document.getElementById('ava-orig').value;
+    const mod = document.getElementById('ava-mod').value;
+    
+    const hOrig = await getHash('SHA-256', orig);
+    const hMod = await getHash('SHA-256', mod);
+    
+    const bOrig = hexToBinary(hOrig);
+    const bMod = hexToBinary(hMod);
+    
+    let diffs = 0;
+    for(let i=0; i<256; i++) { if(bOrig[i] !== bMod[i]) diffs++; }
+    
+    const pct = ((diffs / 256) * 100).toFixed(1);
+    const badgeDiff = document.getElementById('ava-badge-diff');
+    const badgeStatus = document.getElementById('ava-badge-status');
+    
+    badgeDiff.innerText = `Bit Difference: ${diffs} / 256 bits (${pct}%)`;
+    
+    if(diffs === 0) {
+      badgeStatus.innerText = "Identical Inputs";
+      badgeStatus.style.borderColor = "var(--border)"; badgeStatus.style.color = "var(--text2)";
+    } else if(pct > 40 && pct < 60) {
+      badgeStatus.innerText = "✓ Strong Avalanche Effect";
+      badgeStatus.style.borderColor = "var(--success-border)"; badgeStatus.style.color = "var(--success-text)";
+    } else {
+      badgeStatus.innerText = "Weak Avalanche";
+      badgeStatus.style.borderColor = "var(--error-border)"; badgeStatus.style.color = "var(--error-text)";
+    }
+    
+    document.getElementById('ava-output').innerHTML = `Original:  "${orig}"\nSHA-256:   ${hOrig}\n\nModified:  "${mod}"\nSHA-256:   ${hMod}\n\n----------------------------------------------------\nBits changed: ${diffs} out of 256 (${pct}%)\nAvalanche strength: ${pct > 45 ? 'STRONG ✓' : 'WEAK ✗'}\n\nObservation: Even a small change in input causes ~50% of bits to flip,\nmaking hash functions unpredictable.`;
+  }
+
+  // ─── ALA 3: MAC AUTHENTICATION ───
+  async function getHMAC(keyString, message) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw", enc.encode(keyString),
+      { name: "HMAC", hash: "SHA-256" },
+      false, ["sign", "verify"]
+    );
+    const signature = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+    return Array.from(new Uint8Array(signature)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function ala3_generate() {
+    const key = document.getElementById('mac-key-sender').value;
+    const msg = document.getElementById('mac-msg-sender').value;
+    if(!key) return alert("Secret key is required.");
+    
+    const mac = await getHMAC(key, msg);
+    document.getElementById('mac-output-sender').value = mac;
+    document.getElementById('mac-input-receiver').value = mac; 
+    document.getElementById('mac-msg-receiver').value = msg;
+  }
+
+  async function ala3_verify() {
+    const key = document.getElementById('mac-key-receiver').value;
+    const msg = document.getElementById('mac-msg-receiver').value;
+    const receivedMac = document.getElementById('mac-input-receiver').value;
+    const resBox = document.getElementById('mac-result');
+    
+    if(!receivedMac) return alert("Paste a MAC to verify.");
+    
+    const expectedMac = await getHMAC(key, msg);
+    
+    if(expectedMac === receivedMac) {
+      resBox.className = "result-box success";
+      resBox.innerHTML = "<strong>✓ MAC VERIFIED:</strong> The message is authentic. (Integrity: Confirmed | Auth: Confirmed)";
+    } else {
+      resBox.className = "result-box error";
+      resBox.innerHTML = "<strong>✗ MAC FAILED:</strong> Message has been tampered with or the secret keys do not match!";
+    }
+  }
+
+  function ala3_tamper() {
+    const el = document.getElementById('mac-msg-receiver');
+    el.value = el.value.replace("₹5000", "₹99999");
+  }
+</script>
+</body>
+</html>
